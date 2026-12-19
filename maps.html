@@ -249,7 +249,7 @@ for(const k in RT)if(DB[k])for(const vid in RT[k].v)buildV(RT[k],RT[k].v[vid],vi
 
 /* Номерные знаки: у каждого автобуса свой постоянный номер (рейсы по очереди закреплены за машинами). Регион — Курская область, 46 */
 const REG='46',FLEET={"2М":{"forward":["КМ 206","КМ 207"],"backward":["КМ 208","КМ 209"]},"К":{"circular":["С 634 РК","НУ 945"]},"3п":{"forward":["АА 239","СМ 641"],"backward":["НХ 881","ВО 823"]},"7":{"forward":["РН 260","РР 951"],"backward":["ВР 867","ХС 735"]},"11М":{"forward":["ЕМ 316","ЕМ 317"],"backward":["ЕМ 318","ЕМ 319"]},"13Э":{"forward":["Н 279 ТА","КВ 698"],"backward":["КТ 834","ХХ 793"]},"51Э":{"forward":["ТХ 511","ТХ 512"],"backward":["ТХ 513","ТХ 514"]},"78":{"forward":["НВ 875","МВ 478"],"backward":["СЕ 475","СУ 683"]},"19М":{"forward":["УТ 953","ЕХ 656"],"backward":["КВ 504","ВХ 979"]},"22":{"forward":["КМ 221","КМ 222"],"backward":["КМ 223","КМ 224"]}};
-const NEWBUS=new Set(['2М','11М']),NEWMODEL='МАЗ-206';
+const NEWBUS=new Map([['2М','МАЗ-206'],['11М','МАЗ-206'],['13Э','МАЗ-203'],['51Э','МАЗ-203']]);
 const plateOf=(k,vid,ti)=>{const f=FLEET[k]&&FLEET[k][vid];return f?f[ti%f.length]:'А 000 АА'};
 
 /* Автотема по восходу и закату в Солнцево (расчёт по координатам центра сети маршрутов) */
@@ -538,7 +538,7 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.1,(now-(lt||no
  for(const k in DB){const r=RT[k];if(!r)continue;const dp=deps(k,c.we);
   for(const vid in r.v){const v=r.v[vid];
    for(let ti=0;ti<dp.length;ti++){const d=dp[ti],e=c.s-d;if(e<0){if(d<nx){nx=d;nk=k}continue}if(e>v.D+5)continue;
-    const id=k+vid+d;seen.add(id);put(id,v,e,k,vid,plateOf(k,vid,ti),NEWBUS.has(k)?'maz':'',NEWBUS.has(k)?NEWMODEL:null)}}}
+    const id=k+vid+d;seen.add(id);put(id,v,e,k,vid,plateOf(k,vid,ti),NEWBUS.has(k)?'maz':'',NEWBUS.get(k)||null)}}}
  buses.forEach((m,id)=>{if(!seen.has(id)){m.remove();buses.delete(id)}});
  if(now-lh>500){lh=now;const n=buses.size;$('hint').innerHTML=`<b>${n?'На линии: '+n:'Автобусов на линии нет'}</b><div class="mu">${n?'':nx<1e9?`Ближайший рейс в ${hm(nx)} (${nk}). `:''}${map.getZoom()<Z?'Приблизьте карту, чтобы увидеть остановки.':'Нажмите на остановку или автобус.'}</div>`}}
 requestAnimationFrame(tick);
