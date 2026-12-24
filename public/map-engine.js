@@ -148,6 +148,7 @@ function walkReal(l){const key=wk(l);if(WR[key])return Promise.resolve(WR[key]);
 
 function main(){
 mapboxgl.accessToken=MBT;
+mapboxgl.baseApiUrl=MBP;
 const bnd=c=>{const a=c.map(p=>p[0]),b=c.map(p=>p[1]);return[[Math.min(...b),Math.min(...a)],[Math.max(...b),Math.max(...a)]]};   /* [[lng,lat],[lng,lat]] из точек [lat,lng] */
 const BOUNDS=bnd(Object.values(RT).flatMap(r=>ll(r.c)));
 const map=new mapboxgl.Map({container:'map',style:MBS,transformRequest:(url)=>{try{const u=new URL(url);if(u.hostname==='api.mapbox.com'||u.hostname.endsWith('.tiles.mapbox.com')){u.searchParams.delete('access_token');return{url:MBP+u.pathname+u.search}}}catch(e){}return{url}},language:'ru',locale:{'AttributionControl.ToggleAttribution':'Показать/скрыть информацию об источниках','AttributionControl.MapFeedback':'Отзыв о карте'},bounds:BOUNDS,fitBoundsOptions:{padding:50},minZoom:0,maxZoom:24,attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:true});
