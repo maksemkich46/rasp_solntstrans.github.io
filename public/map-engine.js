@@ -11,7 +11,7 @@ const lgPref=()=>{try{return localStorage.getItem('lg')!=='off'}catch(e){return 
 /* Проверка антибота теперь делается на уровне Cloudflare (Managed Challenge) до загрузки страницы */
 function gate(go){go()}
 /* Адрес вашего Cloudflare Worker (без / в конце). Токен Mapbox хранится только в воркере */
-const MBP='https://mapbox-proxy.burmaldeylvovich.workers.dev',MBT='pk.proxy',MBS='mapbox://styles/burmalda/cmv592o8200p701sg2dnu9kwz';
+const MBP = 'https://mapbox-proxy.burmaldeylvovich.workers.dev/mb',MBT='pk.proxy',MBS='mapbox://styles/burmalda/cmv592o8200p701sg2dnu9kwz';
 
 /* Время: Москва, сутки перевозок начинаются в 04:00; выходные = сб и вс */
 function clock(){const m=new Date(Date.now()+3*36e5);let s=m.getUTCHours()*3600+m.getUTCMinutes()*60+m.getUTCSeconds()+m.getUTCMilliseconds()/1e3,d=m.getUTCDay();if(s<14400){s+=86400;d=(d+6)%7}return{s,we:d==0||d==6,d}}
