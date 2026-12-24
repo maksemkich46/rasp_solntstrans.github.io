@@ -34,6 +34,8 @@ export function MapShell({ glass }: { glass: boolean }) {
     </div>
     {glass ? <GlassButton id="rbtn" aria-label="Построить маршрут" className={btn}><RouteIcon /></GlassButton>
       : <button id="rbtn" className="glass" aria-label="Построить маршрут"><RouteIcon /></button>}
-    <div id="sheet" className="glass" />
+    {glass
+      ? <div id="sheet"><GlassCard className="absolute! inset-0 rounded-[26px]"><div id="sheetBody" /></GlassCard></div>
+      : <div id="sheet" className="glass" />}
   </>
 }

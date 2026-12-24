@@ -174,7 +174,24 @@ const hideLoader=()=>{const l=$('loader');if(l&&!l.classList.contains('done')){l
 map.once('load',()=>{if(map.loaded()&&!map.isMoving())hideLoader();else map.once('idle',hideLoader);setTimeout(hideLoader,20000)});
 $('ldr').onclick=()=>location.reload();
 map.on('load',()=>{ruLabels();
-['route','routex','plan'].forEach(id=>map.addSource(id,{type:'geojson',data:fc([])}));
+
+ /* ВРЕМЕННЫЙ ТЕСТ 3D-СЛОЁВ */
+ const test3d=(map.getStyle().layers||[])
+   .filter(x=>x.type==='model'||x.type==='fill-extrusion');
+
+ test3d.forEach(x=>{
+   try{
+     map.setLayoutProperty(x.id,'visibility','none');
+   }catch(err){
+     console.warn('Не удалось отключить 3D-слой:',x.id,err);
+   }
+ });
+
+ const testInfo=document.createElement('div');
+ testInfo.style.cssText='position:fixed;z-index:999999;top:10px;left:10px;padding:10px;background:white;color:#111;border:2px solid #555;border-radius:8px;font:14px system-ui';
+ testInfo.textContent='3D-тест: отключено слоёв — '+test3d.length;
+ document.body.appendChild(testInfo);
+ ['route','routex','plan'].forEach(id=>map.addSource(id,{type:'geojson',data:fc([])}));
  const ln=(id,src,paint,filter)=>map.addLayer(Object.assign({id,type:'line',source:src,layout:{'line-cap':'round','line-join':'round'},paint},filter?{filter}:{}));
  ln('route-line','route',{'line-color':['get','c'],'line-width':8,'line-opacity':.92});
  ln('route-x','routex',{'line-color':['get','c'],'line-width':5,'line-opacity':.85,'line-dasharray':[.1,2]});
@@ -244,7 +261,7 @@ function render(anim){const el=$('sheet');let t='',b='',n=0;
    if(d.gen)b+='<div class="mu" style="margin-top:6px;--i:1">Расписание этого маршрута составлено автоматически.</div>'}
   else t+='<div class="mu" style="margin-top:8px">Линия показана на карте, автобусы по ней не ходят.</div>'}
  const old=el.querySelector('.bd'),sc=old?old.scrollTop:0;el.classList.toggle('fx',!!anim);
- el.innerHTML=`<div class="grab"><i></i></div><div class="top">${t}</div><div class="bd">${b}</div>`;el.querySelector('.bd').scrollTop=sc;
+ ($('sheetBody')||el).innerHTML=`<div class="grab"><i></i></div><div class="top">${t}</div><div class="bd">${b}</div>`;el.querySelector('.bd').scrollTop=sc;
  el.querySelector('.x').onclick=clear;el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>showRoute(b.dataset.k,b.dataset.v||Object.keys(RT[b.dataset.k].v)[0]))}
 
 /* Выдвижное окно: тяните за ручку или заголовок вверх/вниз, вниз до конца — закрыть */
@@ -305,7 +322,7 @@ function glassSelects(el){closeGP();el.querySelectorAll('.ps select').forEach(sl
 function renderPlan(anim){const el=$('sheet'),n=PL.pts.length;
  const rows=PL.pts.map((p,i)=>`<div class="pr"><span class="pn">${lbl(i,n)}</span><div class="ps"><select id="pi${i}"><option value="">${i===0?'Откуда: выберите остановку':i===n-1?'Куда: выберите остановку':'Точка по пути: выберите остановку'}</option>${p.c&&p.node===undefined?'<option value="map">Точка на карте</option>':''}${STOPOPTS}</select><div class="pc" id="pc${i}">${capHTML(p)}</div></div><button class="pk${PL.pick===i?' on':''}" data-pk="${i}">${PL.pick===i?'Нажмите на карту':'На карте'}</button>${n>2&&i>0&&i<n-1?`<button class="pd" data-pd="${i}" aria-label="Убрать">×</button>`:''}</div>`).join('');
  el.classList.toggle('fx',!!anim);
- el.innerHTML=`<div class="grab"><i></i></div><div class="top"><div class="hd"><h3>Маршрут</h3><button class="x">×</button></div>${rows}<div class="pr2">${n<4?'<button class="sw" id="padd">+ Точка по пути</button>':'<span></span>'}<label class="mu">Выезд в <input type="time" id="ptt" value="${PL.time}"></label></div></div><div class="bd" id="pres"></div>`;
+ ($('sheetBody')||el).innerHTML=`<div class="grab"><i></i></div><div class="top"><div class="hd"><h3>Маршрут</h3><button class="x">×</button></div>${rows}<div class="pr2">${n<4?'<button class="sw" id="padd">+ Точка по пути</button>':'<span></span>'}<label class="mu">Выезд в <input type="time" id="ptt" value="${PL.time}"></label></div></div><div class="bd" id="pres"></div>`;
  el.querySelector('.x').onclick=clear;
  PL.pts.forEach((p,i)=>{$('pi'+i).value=p.node!==undefined?String(p.node):p.c?'map':''});
  el.querySelectorAll('select').forEach(sl=>sl.onchange=()=>{const i=+sl.id.slice(2),v=sl.value;if(v==='map')return;

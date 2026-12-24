@@ -4,3 +4,5 @@ html.lg #hint { background: none; border: 0; box-shadow: none; padding: 0; backd
 html.lg #zoom { display: flex; flex-direction: column; gap: 8px; }
 html.lg #rbtn { position: fixed; }
 html.lg #hint { min-width: 240px; }
+html.lg #sheet { background: none; border: 0; box-shadow: none; backdrop-filter: none; }
+#sheetBody { position: absolute; inset: 0; display: flex; flex-direction: column; min-height: 0; }
