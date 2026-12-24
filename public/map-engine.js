@@ -181,8 +181,24 @@ map.on('load',()=>{ruLabels();
  ln('plan-ride','plan',{'line-color':['get','c'],'line-width':8,'line-opacity':.95},['==',['get','t'],'r']);
  ln('plan-walk','plan',{'line-color':'#667085','line-width':5,'line-opacity':.9,'line-dasharray':[.1,2]},['==',['get','t'],'w']);
  ready=true;mapPreset();sync()});
-map.on('error',e=>{if(!ready&&!loadFail){loadFail=true;console.warn('Mapbox:',e&&e.error);const l=$('loader');if(l){l.classList.add('err');$('ldt').textContent='Не удалось загрузить карту';$('lds').textContent='Проверьте интернет и доступность прокси карты.'}$('hintT').innerHTML='<b>Не удалось загрузить карту Mapbox</b><div class="mu">Проверьте интернет и доступность прокси карты.</div>'}});
-let tz=null;map.on('moveend',()=>{tz=null});
+map.on('error',e=>{
+  console.error('Mapbox full error:',e);
+  if(!ready&&!loadFail){
+    loadFail=true;
+    const er=e&&e.error;
+    const msg=er&&(er.message||String(er))||'Неизвестная ошибка';
+    const status=er&&er.status?' · HTTP '+er.status:'';
+    const detail=msg+status;
+    const l=$('loader');
+    if(l){
+      l.classList.add('err');
+      $('ldt').textContent='Ошибка загрузки карты';
+      $('lds').textContent=detail;
+    }
+    const h=$('hintT');
+    if(h)h.textContent='Не удалось загрузить карту Mapbox: '+detail;
+  }
+});let tz=null;map.on('moveend',()=>{tz=null});
 const zz=d=>{tz=Math.max(0,Math.min(24,Math.round(tz??map.getZoom())+d));map.zoomTo(tz,{duration:500})};
 $('zi').onclick=()=>zz(1);$('zo').onclick=()=>zz(-1);
 /* Кнопка 2D/3D: подпись показывает, в какой режим перейдём. Наклон также меняется двумя пальцами (тянуть вверх/вниз) */
