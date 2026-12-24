@@ -2,12 +2,12 @@
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e9edf0">
-<link href="https://api.mapbox.com/mapbox-gl-js/v3.25.0/mapbox-gl.css" rel="stylesheet">
+<style>@layer theme, base, vendor, site, components, utilities;
+@import url("https://api.mapbox.com/mapbox-gl-js/v3.25.0/mapbox-gl.css") layer(vendor);</style>
 <title>Солнцевский транспорт — живая карта</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>@layer theme, base, site, components, utilities;
-@layer site {
+<style>@layer site {
 :root{--o:#ff7a00;--ink:#1b2430;--mu:#667085;--g:rgba(255,255,255,.94)}
 *{box-sizing:border-box}button,table{font-family:inherit}html,body{height:100%;margin:0;font:14px/1.35 "Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
 #map{position:absolute;inset:0;background:#e9edf0}
