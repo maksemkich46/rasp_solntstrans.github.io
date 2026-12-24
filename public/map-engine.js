@@ -174,24 +174,7 @@ const hideLoader=()=>{const l=$('loader');if(l&&!l.classList.contains('done')){l
 map.once('load',()=>{if(map.loaded()&&!map.isMoving())hideLoader();else map.once('idle',hideLoader);setTimeout(hideLoader,20000)});
 $('ldr').onclick=()=>location.reload();
 map.on('load',()=>{ruLabels();
-
- /* ВРЕМЕННЫЙ ТЕСТ 3D-СЛОЁВ */
- const test3d=(map.getStyle().layers||[])
-   .filter(x=>x.type==='model'||x.type==='fill-extrusion');
-
- test3d.forEach(x=>{
-   try{
-     map.setLayoutProperty(x.id,'visibility','none');
-   }catch(err){
-     console.warn('Не удалось отключить 3D-слой:',x.id,err);
-   }
- });
-
- const testInfo=document.createElement('div');
- testInfo.style.cssText='position:fixed;z-index:999999;top:10px;left:10px;padding:10px;background:white;color:#111;border:2px solid #555;border-radius:8px;font:14px system-ui';
- testInfo.textContent='3D-тест: отключено слоёв — '+test3d.length;
- document.body.appendChild(testInfo);
- ['route','routex','plan'].forEach(id=>map.addSource(id,{type:'geojson',data:fc([])}));
+['route','routex','plan'].forEach(id=>map.addSource(id,{type:'geojson',data:fc([])}));
  const ln=(id,src,paint,filter)=>map.addLayer(Object.assign({id,type:'line',source:src,layout:{'line-cap':'round','line-join':'round'},paint},filter?{filter}:{}));
  ln('route-line','route',{'line-color':['get','c'],'line-width':8,'line-opacity':.92});
  ln('route-x','routex',{'line-color':['get','c'],'line-width':5,'line-opacity':.85,'line-dasharray':[.1,2]});
