@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+html.lg #hint { background: none; border: 0; box-shadow: none; padding: 0; backdrop-filter: none; }
+html.lg #zoom { display: flex; flex-direction: column; gap: 8px; }
+html.lg #rbtn { position: fixed; }
+html.lg #hint { min-width: 240px; }
