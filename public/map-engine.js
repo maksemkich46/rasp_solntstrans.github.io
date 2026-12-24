@@ -183,22 +183,23 @@ map.on('load',()=>{ruLabels();
  ready=true;mapPreset();sync()});
 map.on('error',e=>{
   console.error('Mapbox full error:',e);
-  if(!ready&&!loadFail){
-    loadFail=true;
-    const er=e&&e.error;
-    const msg=er&&(er.message||String(er))||'Неизвестная ошибка';
-    const status=er&&er.status?' · HTTP '+er.status:'';
-    const detail=msg+status;
-    const l=$('loader');
-    if(l){
-      l.classList.add('err');
-      $('ldt').textContent='Ошибка загрузки карты';
-      $('lds').textContent=detail;
-    }
-    const h=$('hintT');
-    if(h)h.textContent='Не удалось загрузить карту Mapbox: '+detail;
+map.on('error',e=>{
+  const er=e&&e.error;
+  const msg=er&&(er.message||String(er))||'Неизвестная ошибка';
+  const status=er&&er.status?' · HTTP '+er.status:'';
+  console.error('Mapbox full error:',e);
+
+  let d=$('map-debug-error');
+  if(!d){
+    d=document.createElement('div');
+    d.id='map-debug-error';
+    d.style.cssText='position:fixed;z-index:999999;left:10px;right:10px;bottom:10px;max-height:30vh;overflow:auto;padding:12px;border:2px solid #b00020;border-radius:8px;background:#fff;color:#8b0000;font:13px/1.4 system-ui;overflow-wrap:anywhere';
+    document.body.appendChild(d);
   }
-});let tz=null;map.on('moveend',()=>{tz=null});
+
+  d.textContent='ОШИБКА MAPBOX: '+msg+status;
+});
+let tz=null;map.on('moveend',()=>{tz=null});
 const zz=d=>{tz=Math.max(0,Math.min(24,Math.round(tz??map.getZoom())+d));map.zoomTo(tz,{duration:500})};
 $('zi').onclick=()=>zz(1);$('zo').onclick=()=>zz(-1);
 /* Кнопка 2D/3D: подпись показывает, в какой режим перейдём. Наклон также меняется двумя пальцами (тянуть вверх/вниз) */
