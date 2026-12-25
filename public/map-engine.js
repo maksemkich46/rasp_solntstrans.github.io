@@ -187,10 +187,7 @@ map.on('load',()=>{ruLabels();
    }
  });
 
- const testInfo=document.createElement('div');
- testInfo.style.cssText='position:fixed;z-index:999999;top:10px;left:10px;padding:10px;background:white;color:#111;border:2px solid #555;border-radius:8px;font:14px system-ui';
- testInfo.textContent='3D-тест: отключено слоёв — '+test3d.length;
- document.body.appendChild(testInfo);
+ 
  ['route','routex','plan'].forEach(id=>map.addSource(id,{type:'geojson',data:fc([])}));
  const ln=(id,src,paint,filter)=>map.addLayer(Object.assign({id,type:'line',source:src,layout:{'line-cap':'round','line-join':'round'},paint},filter?{filter}:{}));
  ln('route-line','route',{'line-color':['get','c'],'line-width':8,'line-opacity':.92});
