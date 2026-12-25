@@ -27,7 +27,15 @@ export {RT,ST,DB,NODES,chip,hm,travel}
 `;
   const styles=html.match(/<style>([\s\S]*?)<\/style>/);
   if(!styles)throw new Error('Не найдены стили maps.html');
-  return {engine,css:styles[1]};
+  // Карта должна отдавать свой кадр, иначе стеклу нечего преломлять
+  const mapStart='new mapboxgl.Map({';
+  if(!engine.includes(mapStart)) throw new Error('Не найдено создание карты');
+  // Старое оформление кнопок не должно перекрашивать кнопки библиотеки
+  const glassCss=styles[1]
+    .replace(/#zoom button(?![\w-])/g,'#zoom button:not([data-glass-host])')
+    .replace(/#loader button(?![\w-])/g,'#loader button:not([data-glass-host])')
+    .replace(/#rbtn:active\{[^}]*\}/g,'');
+  return {engine:engine.replace(mapStart,mapStart+'preserveDrawingBuffer:true,'),css:glassCss};
 }
 
 const { engine, css } = extract(fs.readFileSync('legacy/maps.html', 'utf8').replace(/\r\n/g, '\n'))

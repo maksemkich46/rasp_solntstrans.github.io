@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 import { GlassButton, GlassCard } from '@/components/liquid-glass'
 import { GlassSelect } from '@/components/liquid-glass/glass-select'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
 import './app.css'
 import './src/generated/maps.css'
 import './maps-ui.css'
@@ -11,7 +12,20 @@ import { main, RT, ST, DB, NODES, chip, hm, travel } from './src/generated/engin
 // Тумблер «Жидкое стекло» находится в настройках главной страницы
 const GLASS = (() => { try { return localStorage.getItem('lg') !== 'off' } catch { return true } })()
 
-const LOADER = { __html: '<div id="loader" role="status" aria-live="polite"><div class="bus-ld"></div><div><b id="ldt">Загружаем карту…</b><div class="mu" id="lds">Солнцевский транспорт</div></div><div class="bar"><i></i></div><button id="ldr" type="button">Повторить</button></div>' }
+function Loader() {
+  return (
+    <div>
+      <div id="loader" role="status" aria-live="polite">
+        <Panel className="flex flex-col items-center gap-4 p-6">
+          <div className="bus-ld" />
+          <div><b id="ldt">Загружаем карту…</b><div className="mu" id="lds">Солнцевский транспорт</div></div>
+          <div className="bar"><i /></div>
+          <Btn id="ldr">Повторить</Btn>
+        </Panel>
+      </div>
+    </div>
+  )
+}
 
 const Html = ({ html, ...rest }) => <span {...rest} dangerouslySetInnerHTML={{ __html: html }} />
 
@@ -21,10 +35,11 @@ function Btn({ children, className = '', plain = '', ...rest }) {
 }
 
 function Panel({ children, className = '', ...rest }) {
-  if (GLASS) return <GlassCard className={className} {...rest}>{children}</GlassCard>
-  return <div className="glass" {...rest}>{children}</div>
+  if (GLASS) return <GlassCard live className={className} {...rest}>{children}</GlassCard>
+  return <div className={'glass ' + className} {...rest}>{children}</div>
 }
 
+const ZOOM = GLASS ? 'size-[46px]! p-0! text-lg' : ''
 const Close = ({ onClick }) => <Btn size="sm" plain="x" aria-label="Закрыть" onClick={onClick}>×</Btn>
 const Row = ({ children, onClick }) => <Btn className="w-full justify-start py-2 text-left" plain="row" onClick={onClick}><span className="block w-full">{children}</span></Btn>
 const Grab = () => <div className="grab"><i /></div>
@@ -121,6 +136,11 @@ function PointPicker({ point, title, placeholder, onChange }) {
   )
 }
 
+function TimeField({ value, onChange }) {
+  if (GLASS) return <GlassInput type="time" size="sm" className="w-32" clearable={false} aria-label="Время выезда" value={value} onValueChange={onChange} />
+  return <input type="time" value={value} onChange={(e) => onChange(e.target.value)} />
+}
+
 function Planner({ api }) {
   const PL = api.PL, n = PL.pts.length
   const ready = PL.pts.every((p) => p.c)
@@ -167,7 +187,7 @@ function Planner({ api }) {
         ))}
         <div className="pr2">
           {n < 4 ? <Btn size="sm" plain="sw" onClick={add}>+ Точка по пути</Btn> : <span />}
-          <label className="mu">Выезд в <input type="time" value={PL.time} onChange={(e) => { PL.time = e.target.value; api.renderPlan(); api.go() }} /></label>
+          <label className="mu flex items-center gap-2">Выезд в <TimeField value={PL.time} onChange={(value) => { PL.time = value; api.renderPlan(); api.go() }} /></label>
         </div>
       </div>
       <div className="bd">
@@ -210,13 +230,13 @@ function App() {
 
   return (
     <div className={GLASS ? 'lg' : ''}>
-      <div dangerouslySetInnerHTML={LOADER} />
+      <Loader />
       <div id="map" />
       <Panel id="hint"><div id="hint-text" /></Panel>
       <div id="zoom" className={GLASS ? '' : 'glass'}>
-        <Btn id="zi" aria-label="Приблизить">+</Btn>
-        <Btn id="zo" aria-label="Отдалить">−</Btn>
-        <Btn id="td" aria-label={dim ? 'Плоская карта (2D)' : 'Объёмная карта (3D)'}>{dim ? '2D' : '3D'}</Btn>
+        <Btn id="zi" className={ZOOM} aria-label="Приблизить">+</Btn>
+        <Btn id="zo" className={ZOOM} aria-label="Отдалить">−</Btn>
+        <Btn id="td" className={ZOOM} aria-label={dim ? 'Плоская карта (2D)' : 'Объёмная карта (3D)'}>{dim ? '2D' : '3D'}</Btn>
       </div>
       <Btn id="rbtn" plain="glass" aria-label="Построить маршрут"
         onClick={() => (map.state().kind === 'p' ? map.clear() : map.openPlanner())}>
