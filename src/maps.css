@@ -1,4 +1,0 @@
-@import "tailwindcss";
-/* Стекло над картой: размытие делает сам браузер, поэтому сквозь него видно настоящую карту */
-html.lg .glass { background: rgb(255 255 255 / .62); border: 1px solid rgb(255 255 255 / .7); -webkit-backdrop-filter: blur(10px) saturate(1.5); backdrop-filter: blur(10px) saturate(1.5); }
-html.lg[data-theme="dark"] .glass { background: rgb(40 40 40 / .62); border-color: rgb(255 255 255 / .45); }

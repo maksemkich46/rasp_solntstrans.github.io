@@ -1,0 +1,4 @@
+/* Поправки для стеклянных компонентов поверх старых стилей карты */
+.lg #zoom { overflow: visible; gap: 8px; }
+.lg #zoom button + button { border-top: 0; }
+#sheet .hd h3 { font-weight: 700; }
