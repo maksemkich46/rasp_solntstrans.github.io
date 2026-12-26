@@ -4,7 +4,8 @@ import { flushSync } from 'react-dom'
 import { GlassButton, GlassCard } from '@/components/liquid-glass'
 import { GlassSelect } from '@/components/liquid-glass/glass-select'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
-import './app.css'
+import './maps-tw.css'
+import { GlassSurfaceProvider } from '@/components/liquid-glass/glass-surface'
 import './src/generated/maps.css'
 import './maps-ui.css'
 import { main, RT, ST, DB, NODES, chip, hm, travel } from './src/generated/engine.js'
@@ -35,7 +36,7 @@ function Btn({ children, className = '', plain = '', ...rest }) {
 }
 
 function Panel({ children, className = '', ...rest }) {
-  if (GLASS) return <GlassCard live className={className} {...rest}>{children}</GlassCard>
+  if (GLASS) return <GlassCard live tint={0.35} blur={3} className={className} {...rest}>{children}</GlassCard>
   return <div className={'glass ' + className} {...rest}>{children}</div>
 }
 
@@ -252,4 +253,4 @@ function App() {
   )
 }
 
-createRoot(document.getElementById('root')).render(<App />)
+createRoot(document.getElementById('root')).render(<GlassSurfaceProvider surface="liquid"><App /></GlassSurfaceProvider>)

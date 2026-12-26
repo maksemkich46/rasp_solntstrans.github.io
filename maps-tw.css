@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@source "./src/components/liquid-glass";
+
+@theme {
+  --font-sans: "Golos Text", system-ui, sans-serif;
+}
+
+/* без оранжевого градиента: стекло берёт цвета из того, что лежит под ним */
+body { background: #e9edf0; }
+html[data-theme=dark] body { background: #161b22; }
