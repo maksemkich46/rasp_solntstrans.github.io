@@ -31,17 +31,23 @@ function Loader() {
 const Html = ({ html, ...rest }) => <span {...rest} dangerouslySetInnerHTML={{ __html: html }} />
 
 function Btn({ children, className = '', plain = '', ...rest }) {
-  if (GLASS) return <GlassButton className={'h-auto! whitespace-normal ' + className} {...rest}>{children}</GlassButton>
+  if (GLASS) return <GlassButton className={(className.includes('size-9!') ? '' : 'h-auto! whitespace-normal ') + className} {...rest}>{children}</GlassButton>
   return <button type="button" className={plain} {...rest}>{children}</button>
 }
 
 function Panel({ children, className = '', ...rest }) {
-  if (GLASS) return <GlassCard live tint={0.35} blur={3} className={className} {...rest}>{children}</GlassCard>
+  if (GLASS) return <GlassCard live tint={0.12} blur={1.5} className={className} {...rest}>{children}</GlassCard>
   return <div className={'glass ' + className} {...rest}>{children}</div>
 }
 
 const ZOOM = GLASS ? 'size-[46px]! p-0! text-lg' : ''
-const Close = ({ onClick }) => <Btn size="sm" plain="x" aria-label="Закрыть" onClick={onClick}>×</Btn>
+function Round({ children, ...rest }) {
+  const button = <button type="button" className="grid size-full cursor-pointer place-items-center rounded-full font-bold" {...rest}>{children}</button>
+  if (!GLASS) return button
+  return <GlassCard live tint={0.12} blur={1.5} className="size-12 shrink-0 rounded-full">{button}</GlassCard>
+}
+
+const Close = ({ onClick }) => <Btn size="sm" className={GLASS ? "size-9! min-w-0! shrink-0 p-0!" : ""} plain="x" aria-label="Закрыть" onClick={onClick}>×</Btn>
 const Row = ({ children, onClick }) => <Btn className="w-full justify-start py-2 text-left" plain="row" onClick={onClick}><span className="block w-full">{children}</span></Btn>
 const Grab = () => <div className="grab"><i /></div>
 
@@ -235,14 +241,13 @@ function App() {
       <div id="map" />
       <Panel id="hint"><div id="hint-text" /></Panel>
       <div id="zoom" className={GLASS ? '' : 'glass'}>
-        <Btn id="zi" className={ZOOM} aria-label="Приблизить">+</Btn>
-        <Btn id="zo" className={ZOOM} aria-label="Отдалить">−</Btn>
-        <Btn id="td" className={ZOOM} aria-label={dim ? 'Плоская карта (2D)' : 'Объёмная карта (3D)'}>{dim ? '2D' : '3D'}</Btn>
+        <Round id="zi" aria-label="Приблизить">+</Round>
+        <Round id="zo" aria-label="Отдалить">−</Round>
+        <Round id="td" aria-label={dim ? 'Плоская карта (2D)' : 'Объёмная карта (3D)'}>{dim ? '2D' : '3D'}</Round>
+        <Round id="rbtn" aria-label="Построить маршрут" onClick={() => (map.state().kind === 'p' ? map.clear() : map.openPlanner())}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="6" cy="19" r="2.2" /><circle cx="18" cy="5" r="2.2" /><path d="M8.2 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.8" /></svg>
+        </Round>
       </div>
-      <Btn id="rbtn" plain="glass" aria-label="Построить маршрут"
-        onClick={() => (map.state().kind === 'p' ? map.clear() : map.openPlanner())}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="6" cy="19" r="2.2" /><circle cx="18" cy="5" r="2.2" /><path d="M8.2 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.8" /></svg>
-      </Btn>
       <Panel id="sheet">
         {kind === 'p' ? <Planner api={map} />
           : selS !== null && selS !== undefined ? <StopSheet api={map} index={selS} />
